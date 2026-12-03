@@ -7,7 +7,10 @@ authors = [
     { name = "grlemonn", email = "grlemonn@student.42belgium.be" }
 ]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "numpy>=2.2.6",
+    "pydantic>=2.14.4",
+]
 
 [project.scripts]
 call-me-maybe = "call_me_maybe:main"
