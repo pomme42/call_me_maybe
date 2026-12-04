@@ -3,7 +3,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-T = TypeVar("T", BaseModel, BaseModel)
+T = TypeVar("T", bound=BaseModel)
 
 
 def parse_file(filename: str, model: type[T]) -> list[T]:
