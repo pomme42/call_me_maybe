@@ -2,8 +2,7 @@ from typing import Any
 
 from llm_sdk import Small_LLM_Model
 
-from call_me_maybe.generation.generate_function_name import generate_name
-from call_me_maybe.parsing import FunctionDefinition, parse_file
+from call_me_maybe.generation.generate_function_name import generate_dict
 
 pattern = """
 {
@@ -26,21 +25,9 @@ def dumb_generation(
 
 
 def main() -> None:
-    # prompts = parse_file("data/input/function_calling_tests.json", Prompt)
-    function_definitions = parse_file(
-        "data/input/functions_definition.json", FunctionDefinition
-    )
-    function_names = [
-        function_definition.name
-        for function_definition in function_definitions
-    ]
     llm = Small_LLM_Model()
-    prompt = (
-        f"allowed functions:\n```{function_definitions}\n```\n"
-        + "entre the function name to reverse the string 'worm':\n"
-    )
-    tokens = list(llm.encode(prompt).numpy()[0])
-    print(generate_name(llm, function_names, tokens))
+    result = generate_dict(llm, "Calculate the square root of 144")
+    print(result)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field
 
 class Trie(BaseModel):
     children: dict[str, "Trie"]
-    value: str = Field(max_length=1)
     is_final: bool = Field(False)
 
     def add_strings(self, strings: Iterable[str]) -> None:
@@ -18,7 +17,7 @@ class Trie(BaseModel):
             return
         letter = string[0]
         if not self.children.get(letter):
-            child = Trie(children={}, value=letter, is_final=False)
+            child = Trie(children={}, is_final=False)
             self.children[letter] = child
         self.children[letter].add_string(string[1:])
 
@@ -34,3 +33,16 @@ class Trie(BaseModel):
         if not string:
             return self
         return self.children[string[0]].progress(string[1:])
+
+    @staticmethod
+    def get_int_tree(end_character: str = "\n", max_depth: int = 20) -> "Trie":
+        root = Trie(children={}, is_final=False)
+        final_node = Trie(children={}, is_final=True)
+        current_node = root
+        for i in range(max_depth):
+            new_node = Trie(children={}, is_final=False)
+            for letter in "0123456789":
+                current_node.children[letter] = new_node
+            new_node.children[end_character] = final_node
+            current_node = new_node
+        return root
