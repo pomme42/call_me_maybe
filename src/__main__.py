@@ -26,7 +26,7 @@ def dumb_generation(
 
 def main() -> None:
     llm = Small_LLM_Model()
-    result = generate_dict(llm, "Calculate the square root of 144")
+    result = generate_dict(llm, "Calculate the sum of 2 and 65")
     print(result)
 
 

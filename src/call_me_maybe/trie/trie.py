@@ -35,14 +35,38 @@ class Trie(BaseModel):
         return self.children[string[0]].progress(string[1:])
 
     @staticmethod
-    def get_int_tree(end_character: str = "\n", max_depth: int = 20) -> "Trie":
+    def get_int_trie(end_character: str = "\n", max_depth: int = 12) -> "Trie":
         root = Trie(children={}, is_final=False)
+        sign_node = Trie(children={}, is_final=False)
+        point_node = Trie(children={}, is_final=False)
+        first_digit_node = Trie(children={}, is_final=False)
+        second_digit_node = Trie(children={}, is_final=False)
         final_node = Trie(children={}, is_final=True)
-        current_node = root
+
+        root.children["-"] = sign_node
+
+        current_node = first_digit_node
+        for letter in "123456789":
+            root.children[letter] = first_digit_node
+            sign_node.children[letter] = first_digit_node
+        current_node.children["."] = point_node
+
         for i in range(max_depth):
             new_node = Trie(children={}, is_final=False)
             for letter in "0123456789":
                 current_node.children[letter] = new_node
-            new_node.children[end_character] = final_node
             current_node = new_node
+            current_node.children["."] = point_node
+
+        current_node = second_digit_node
+        for letter in "0123456789":
+            point_node.children[letter] = current_node
+        current_node.children[end_character] = final_node
+
+        for i in range(max_depth):
+            new_node = Trie(children={}, is_final=False)
+            for letter in "0123456789":
+                current_node.children[letter] = new_node
+            current_node = new_node
+            current_node.children[end_character] = final_node
         return root

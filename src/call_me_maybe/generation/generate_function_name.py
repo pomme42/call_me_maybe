@@ -30,7 +30,7 @@ def generate_int(
 ) -> str:
     previous_tokens = list(llm.encode(prompt).numpy()[0])
     new_tokens = []
-    trie = Trie.get_int_tree(end_character=end_character)
+    trie = Trie.get_int_trie(end_character=end_character)
     while not trie.is_final:
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
@@ -50,7 +50,24 @@ def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
     )
     initial_prompt = f"""
 allowed functions:\n```{function_definitions}\n```\n
-    """
+example output:\n```
+{{
+    "prompt": "What is the sum of 2 and 3?",
+    "name": "fn_add_numbers",
+    "parameters": {{"a": 2.0, "b": 3.0}}
+}},
+{{
+    "prompt": "Reverse the string 'hello'",
+    "name": "fn_reverse_string",
+    "parameters": {{"s": "hello"}}
+}}
+```
+if you want to write an int and not a float, still use the float notation,
+example: 3.0
+and put a comma after if there is another parameter and a }} if there is none
+if the number is supposed to be an int don't ever put more than one zero
+after the .
+"""
     text = f'{{"prompt":"{prompt}","name":'
     function_definitions = parse_file(
         "data/input/functions_definition.json", FunctionDefinition
