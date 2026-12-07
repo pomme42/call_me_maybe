@@ -1,6 +1,6 @@
 from llm_sdk import Small_LLM_Model
 
-from ..parsing import parse_file
+from ..parsing import get_file_content, parse_file
 from ..parsing.function_definition import FunctionDefinition
 from ..trie.trie import Trie
 
@@ -44,29 +44,50 @@ def generate_int(
     return "".join([llm.decode(token) for token in new_tokens])
 
 
+def generate_string(llm: Small_LLM_Model, prompt: str) -> str:
+    new_tokens = []
+    prompt += '"'
+    previous_tokens = list(llm.encode(prompt).numpy()[0])
+    for _ in range(30):
+        logits = llm.get_logits_from_input_ids(previous_tokens)
+        for key, value in enumerate(logits):
+            str_token = llm.decode(key)
+            if '"' in str_token[:-1]:
+                logits[key] = float("-inf")
+                continue
+            filtered_token = str_token
+            for pattern in [
+                "\\\\",
+                "\\\t",
+                "\\\n",
+                "\\\b",
+                "\\\f",
+                "\\\r",
+                "\\\t",
+            ]:
+                filtered_token = filtered_token.replace(pattern, "")
+                if pattern[1:] in filtered_token:
+                    logits[key] = float("-inf")
+                    break
+        token = max(enumerate(logits), key=lambda logits: logits[1])[0]
+        previous_tokens.append(token)
+        new_tokens.append(token)
+        if llm.decode(token).endswith('"'):
+            break
+    result = '"' + "".join([llm.decode(token) for token in new_tokens])
+    if not result.endswith('"'):
+        result += '"'
+    return result
+
+
 def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
     function_definitions = parse_file(
         "data/input/functions_definition.json", FunctionDefinition
     )
-    initial_prompt = f"""
-allowed functions:\n```{function_definitions}\n```\n
-example output:\n```
-{{
-    "prompt": "What is the sum of 2 and 3?",
-    "name": "fn_add_numbers",
-    "parameters": {{"a": 2.0, "b": 3.0}}
-}},
-{{
-    "prompt": "Reverse the string 'hello'",
-    "name": "fn_reverse_string",
-    "parameters": {{"s": "hello"}}
-}}
+    initial_prompt = f"""allowed functions:
 ```
-if you want to write an int and not a float, still use the float notation,
-example: 3.0
-and put a comma after if there is another parameter and a }} if there is none
-if the number is supposed to be an int don't ever put more than one zero
-after the .
+{get_file_content("data/input/functions_definition.json")}
+```
 """
     text = f'{{"prompt":"{prompt}","name":'
     function_definitions = parse_file(
@@ -96,7 +117,13 @@ after the .
             end_character = ","
         else:
             end_character = "}"
-        text += generate_int(llm, text, end_character=end_character)
+        if function.parameters[parameter_name[1:-1]].type == "string":
+            text += generate_string(llm, initial_prompt + text)
+            text += end_character
+        else:
+            text += generate_int(
+                llm, initial_prompt + text, end_character=end_character
+            )
         del parameters[parameter_name[1:-1]]
     text += "}"
     return text

@@ -6,6 +6,11 @@ from pydantic import BaseModel
 T = TypeVar("T", bound=BaseModel)
 
 
+def get_file_content(filename: str) -> str:
+    with open(filename, "r", encoding="utf8") as f:
+        return f.read()
+
+
 def parse_file(filename: str, model: type[T]) -> list[T]:
     with open(filename, "r", encoding="utf8") as f:
         content = f.read()
