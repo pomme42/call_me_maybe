@@ -44,7 +44,9 @@ def generate_int(
     return "".join([llm.decode(token) for token in new_tokens])
 
 
-def generate_string(llm: Small_LLM_Model, prompt: str) -> str:
+def generate_string(
+    llm: Small_LLM_Model, prompt: str, end_character: str
+) -> str:
     new_tokens = []
     prompt += '"'
     previous_tokens = list(llm.encode(prompt).numpy()[0])
@@ -77,7 +79,7 @@ def generate_string(llm: Small_LLM_Model, prompt: str) -> str:
     result = '"' + "".join([llm.decode(token) for token in new_tokens])
     if not result.endswith('"'):
         result += '"'
-    return result
+    return result + end_character
 
 
 def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
@@ -90,9 +92,6 @@ def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
 ```
 """
     text = f'{{"prompt":"{prompt}","name":'
-    function_definitions = parse_file(
-        "data/input/functions_definition.json", FunctionDefinition
-    )
     function_names = [
         function_definition.name
         for function_definition in function_definitions
@@ -118,8 +117,7 @@ def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
         else:
             end_character = "}"
         if function.parameters[parameter_name[1:-1]].type == "string":
-            text += generate_string(llm, initial_prompt + text)
-            text += end_character
+            text += generate_string(llm, initial_prompt + text, end_character)
         else:
             text += generate_int(
                 llm, initial_prompt + text, end_character=end_character

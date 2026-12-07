@@ -3,6 +3,7 @@ from typing import Any
 from llm_sdk import Small_LLM_Model
 
 from call_me_maybe.generation.generate_function_name import generate_dict
+from call_me_maybe.parsing import Prompt, parse_file
 
 pattern = """
 {
@@ -26,11 +27,13 @@ def dumb_generation(
 
 def main() -> None:
     llm = Small_LLM_Model()
-    result = generate_dict(
-        llm,
-        "add 6 and 7",
-    )
-    print(result)
+    prompts = parse_file("data/input/function_calling_tests.json", Prompt)
+    for prompt in prompts:
+        result = generate_dict(
+            llm,
+            prompt.prompt.replace('"', '\\"'),
+        )
+        print(result)
 
 
 if __name__ == "__main__":
