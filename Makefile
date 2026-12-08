@@ -2,7 +2,7 @@ run: install
 	uv run python3 -m src
 
 install:
-	uv sync --cache-dir ~/goinfre/.cache
+	uv sync
 
 debug: install
 	uv run python3 -m pdb -m src
