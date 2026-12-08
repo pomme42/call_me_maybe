@@ -1,4 +1,5 @@
-from ..llm_sdk import Small_LLM_Model
+from llm_sdk import Small_LLM_Model
+
 from ..trie import Trie, get_int_trie
 
 

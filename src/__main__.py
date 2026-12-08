@@ -28,7 +28,7 @@ def dumb_generation(
 def main() -> None:
     llm = Small_LLM_Model()
     prompts = parse_file("data/input/function_calling_tests.json", Prompt)
-    for prompt in prompts:
+    for prompt in prompts[::-1]:
         result = generate_dict(
             llm,
             prompt.prompt.replace('"', '\\"'),

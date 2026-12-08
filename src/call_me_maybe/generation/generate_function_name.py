@@ -2,10 +2,13 @@ from llm_sdk import Small_LLM_Model
 
 from ..parsing import get_file_content, parse_file
 from ..parsing.function_definition import FunctionDefinition
-from .generate_types import generate_enum, generate_int, generate_string
+from .generate_parameter import generate_parameter, generate_parameter_name
+from .generate_types import generate_enum
 
 
-def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
+def generate_function_name(
+    llm: Small_LLM_Model, prompt: str, text: str
+) -> str:
     function_definitions = parse_file(
         "data/input/functions_definition.json", FunctionDefinition
     )
@@ -14,12 +17,20 @@ def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
 {get_file_content("data/input/functions_definition.json")}
 ```
 """
-    text = f'{{"prompt":"{prompt}","name":'
     function_names = [
         function_definition.name
         for function_definition in function_definitions
     ]
     function_name = generate_enum(llm, function_names, initial_prompt + text)
+    return function_name
+
+
+def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
+    function_definitions = parse_file(
+        "data/input/functions_definition.json", FunctionDefinition
+    )
+    text = f'{{"prompt":"{prompt}","name":'
+    function_name = generate_function_name(llm, prompt, text)
     text += function_name
     text += ',"parameters":{'
     function: FunctionDefinition = list(
@@ -28,23 +39,20 @@ def generate_dict(llm: Small_LLM_Model, prompt: str) -> str:
             function_definitions,
         )
     )[0]
-    parameters = function.parameters
+    parameters = function.parameters.copy()
     while parameters:
-        parameter_name = generate_enum(
-            llm, list(parameters.keys()), initial_prompt + text
+        parameter_name = generate_parameter_name(
+            llm, function, parameters, text, prompt
         )
         text += parameter_name
         text += ":"
-        if len(parameters) > 1:
-            end_character = ","
-        else:
-            end_character = "}"
-        if function.parameters[parameter_name[1:-1]].type == "string":
-            text += generate_string(llm, initial_prompt + text, end_character)
-        else:
-            text += generate_int(
-                llm, initial_prompt + text, end_character=end_character
-            )
-        del parameters[parameter_name[1:-1]]
+        text += generate_parameter(
+            llm,
+            function,
+            text,
+            prompt,
+            parameter_name[1:-1],
+            parameters,
+        )
     text += "}"
     return text
