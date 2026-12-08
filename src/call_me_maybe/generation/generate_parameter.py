@@ -1,7 +1,8 @@
 from llm_sdk import Small_LLM_Model
 
 from ..parsing.function_definition import FunctionDefinition, Type
-from .generate_types import generate_enum, generate_int, generate_string
+from .generate_types import (generate_bool, generate_enum, generate_int,
+                             generate_string)
 
 
 def generate_parameter_name(
@@ -43,9 +44,11 @@ output:
 
     if function.parameters[parameter].type == "string":
         result = generate_string(llm, initial_prompt + text, end_character)
-    else:
+    elif function.parameters[parameter].type == "number":
         result = generate_int(
             llm, initial_prompt + text, end_character=end_character
         )
+    elif function.parameters[parameter].type == "boolean":
+        result = generate_bool(llm, initial_prompt + text) + end_character
     del parameters[parameter]
     return result

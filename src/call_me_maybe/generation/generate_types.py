@@ -24,6 +24,25 @@ def generate_enum(
     return "".join([llm.decode(token) for token in new_tokens])
 
 
+def generate_bool(llm: Small_LLM_Model, prompt: str) -> str:
+    previous_tokens = list(llm.encode(prompt).numpy()[0])
+    new_tokens = []
+    trie = Trie(children={}, is_final=False)
+
+    trie.add_strings(["true", "false"])
+    while not trie.is_final:
+        logits = llm.get_logits_from_input_ids(previous_tokens)
+        for key, value in enumerate(logits):
+            token = llm.decode(key)
+            if not trie.is_string_valid(token):
+                logits[key] = float("-inf")
+        token = max(enumerate(logits), key=lambda logits: logits[1])[0]
+        previous_tokens.append(token)
+        new_tokens.append(token)
+        trie = trie.progress(llm.decode(token))
+    return "".join([llm.decode(token) for token in new_tokens])
+
+
 def generate_int(
     llm: Small_LLM_Model, prompt: str, end_character: str = "\n"
 ) -> str:
