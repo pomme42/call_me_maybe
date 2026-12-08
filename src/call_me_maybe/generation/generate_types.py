@@ -6,7 +6,7 @@ from ..trie import Trie, get_int_trie
 def generate_enum(
     llm: Small_LLM_Model, function_names: list[str], prompt: str
 ) -> str:
-    previous_tokens = list(llm.encode(prompt).numpy()[0])
+    previous_tokens = [token.item() for token in llm.encode(prompt)[0]]
     new_tokens = []
     trie = Trie(children={}, is_final=False)
 
@@ -25,7 +25,7 @@ def generate_enum(
 
 
 def generate_bool(llm: Small_LLM_Model, prompt: str) -> str:
-    previous_tokens = list(llm.encode(prompt).numpy()[0])
+    previous_tokens = [token.item() for token in llm.encode(prompt)[0]]
     new_tokens = []
     trie = Trie(children={}, is_final=False)
 
@@ -46,7 +46,7 @@ def generate_bool(llm: Small_LLM_Model, prompt: str) -> str:
 def generate_int(
     llm: Small_LLM_Model, prompt: str, end_character: str = "\n"
 ) -> str:
-    previous_tokens = list(llm.encode(prompt).numpy()[0])
+    previous_tokens = [token.item() for token in llm.encode(prompt)[0]]
     new_tokens = []
     trie = get_int_trie(end_character=end_character)
     while not trie.is_final:
@@ -67,7 +67,7 @@ def generate_string(
 ) -> str:
     new_tokens = []
     prompt += '"'
-    previous_tokens = list(llm.encode(prompt).numpy()[0])
+    previous_tokens = [token.item() for token in llm.encode(prompt)[0]]
     for _ in range(30):
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
