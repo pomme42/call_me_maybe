@@ -31,10 +31,10 @@ def generate_parameter(
     initial_prompt = f"""
 number should be output in a float format, if a number was supposed to be an
 int, just put a single .0 at the end (e.g. 3.0 for 3)
+never use single quote unless explicitely needed
+keep it as short as possible
 function definition:
 {function}
-prompt:
-{prompt}
 output:
 """
     end_character = "}"

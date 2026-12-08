@@ -53,7 +53,7 @@ def generate_string(
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
             str_token = llm.decode(key)
-            if '"' in str_token[:-1]:
+            if '"' in str_token[1:-1]:
                 logits[key] = float("-inf")
                 continue
             filtered_token = str_token
@@ -71,9 +71,12 @@ def generate_string(
                     logits[key] = float("-inf")
                     break
         token = max(enumerate(logits), key=lambda logits: logits[1])[0]
+        str_token = llm.decode(token)
+        if str_token.startswith('"'):
+            break
         previous_tokens.append(token)
         new_tokens.append(token)
-        if llm.decode(token).endswith('"'):
+        if str_token.endswith('"'):
             break
     result = '"' + "".join([llm.decode(token) for token in new_tokens])
     if not result.endswith('"'):
