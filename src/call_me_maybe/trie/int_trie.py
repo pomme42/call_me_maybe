@@ -2,6 +2,18 @@ from .trie import Trie
 
 
 def get_int_trie(end_character: str = "\n", max_depth: int = 12) -> "Trie":
+    """
+    generates a finite state machine using the trie structure
+    should be equivalent to the following regex
+    /-?\\d{1,12}.\\d{1,12}/
+    meaning it takes:
+    - an optional minus sign
+    - 1 to 12 digits
+    - a .
+    - 1 to 12 digits
+    the max number of digits can be modified using the max_depth parameter
+    and it puts as final node the end character (default='\n')
+    """
     root = Trie(children={}, is_final=False)
     sign_node = Trie(children={}, is_final=False)
     point_node = Trie(children={}, is_final=False)
