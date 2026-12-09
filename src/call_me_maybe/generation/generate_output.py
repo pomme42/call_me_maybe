@@ -6,8 +6,14 @@ from .generate_types import generate_enum
 
 
 def generate_function_name(
-    llm: Small_LLM_Model, prompt: str, text: str, files_data: FilesData
+    llm: Small_LLM_Model, text: str, files_data: FilesData
 ) -> str:
+    """
+    takes the llm model, the text already written and the files_data
+    then uses the llm to generate a valid function name
+    using constrained decoding to ensure it is one that exists
+    returns the expected function name inside of double quotes as a string
+    """
     initial_prompt = "allowed functions:\n```\n"
     for function_definition in files_data.functions_definition:
         initial_prompt += f"{function_definition}\n"
@@ -23,8 +29,14 @@ def generate_function_name(
 def generate_output(
     llm: Small_LLM_Model, prompt: str, files_data: FilesData
 ) -> str:
+    """
+    takes the llm model, the prompt for which we need to generate the json
+    the files_data
+    then uses the llm to generate a valid output based on the prompt
+    returns the result as a string valid for json parsing
+    """
     text = f'{{"prompt":"{prompt}","name":'
-    function_name = generate_function_name(llm, prompt, text, files_data)
+    function_name = generate_function_name(llm, text, files_data)
     text += function_name
     text += ',"parameters":{'
     function: FunctionDefinition = list(
@@ -40,7 +52,6 @@ def generate_output(
             llm,
             function,
             text,
-            prompt,
             parameter_name,
         )
     text += "}"
