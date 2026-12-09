@@ -6,7 +6,7 @@ from llm_sdk import Small_LLM_Model
 from pydantic import ValidationError
 
 from call_me_maybe.arguments import Arguments
-from call_me_maybe.generation.generate_output import generate_output
+from call_me_maybe.generation import generate_output
 from call_me_maybe.parsing import FilesData
 
 
