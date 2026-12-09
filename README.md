@@ -33,6 +33,8 @@ if running on a campus' computer you may want to set the ENV variable: UV_CACHE_
 - [hugging face repo for Qwen/Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)
 - [llm wikipedia page](https://en.wikipedia.org/wiki/Large_language_model)
 
+no ai was used for the making of this project (besides Qwen/Qwen3-0.6B obviously)
+
 ## Algorithm explanation
 
 the program first parses the arguments passed to the cli if there are some
