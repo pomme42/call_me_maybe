@@ -1,7 +1,7 @@
 from llm_sdk import Small_LLM_Model
 
 from ..parsing import FilesData, FunctionDefinition
-from .generate_parameter import generate_parameter, generate_parameter_name
+from .generate_parameter import generate_parameter
 from .generate_types import generate_enum
 
 
@@ -33,20 +33,15 @@ def generate_output(
             files_data.functions_definition,
         )
     )[0]
-    parameters = function.parameters.copy()
-    while parameters:
-        parameter_name = generate_parameter_name(
-            llm, function, parameters, text, prompt
-        )
-        text += parameter_name
+    for parameter_name in function.parameters.keys():
+        text += f'"{parameter_name}"'
         text += ":"
         text += generate_parameter(
             llm,
             function,
             text,
             prompt,
-            parameter_name[1:-1],
-            parameters,
+            parameter_name,
         )
     text += "}"
     return text

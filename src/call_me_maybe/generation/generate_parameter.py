@@ -1,24 +1,7 @@
 from llm_sdk import Small_LLM_Model
 
-from ..parsing.function_definition import FunctionDefinition, Type
-from .generate_types import (generate_bool, generate_enum, generate_int,
-                             generate_string)
-
-
-def generate_parameter_name(
-    llm: Small_LLM_Model,
-    function: FunctionDefinition,
-    parameters: dict[str, Type],
-    text: str,
-    prompt: str,
-) -> str:
-    initial_prompt = f"""prompt: {prompt}
-function:
-```
-{function}
-```
-"""
-    return generate_enum(llm, list(parameters.keys()), initial_prompt + text)
+from ..parsing.function_definition import FunctionDefinition
+from .generate_types import generate_bool, generate_int, generate_string
 
 
 def generate_parameter(
@@ -27,7 +10,6 @@ def generate_parameter(
     text: str,
     prompt: str,
     parameter: str,
-    parameters: dict[str, Type],
 ) -> str:
     initial_prompt = f"""
 number should be output in a float format, if a number was supposed to be an
@@ -39,7 +21,7 @@ function definition:
 output:
 """
     end_character = "}"
-    if len(parameters) > 1:
+    if parameter != list(function.parameters.keys())[-1]:
         end_character = ","
 
     if function.parameters[parameter].type == "string":
@@ -50,5 +32,4 @@ output:
         )
     elif function.parameters[parameter].type == "boolean":
         result = generate_bool(llm, initial_prompt + text) + end_character
-    del parameters[parameter]
     return result
