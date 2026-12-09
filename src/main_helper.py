@@ -2,10 +2,10 @@ import json
 import os
 import sys
 
-from llm_sdk import Small_LLM_Model
 from pydantic import ValidationError
 
 from call_me_maybe import Arguments, FilesData, generate_output
+from llm_sdk.llm_sdk import Small_LLM_Model
 
 
 def get_arguments() -> Arguments:

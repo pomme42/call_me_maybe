@@ -27,4 +27,4 @@ dev = [
 ]
 
 [tool.uv.sources]
-llm-sdk = { path = "llm_sdk.zip" }
+llm-sdk = { path = "llm_sdk" }

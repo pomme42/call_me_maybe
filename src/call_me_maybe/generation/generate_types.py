@@ -1,4 +1,4 @@
-from llm_sdk import Small_LLM_Model
+from llm_sdk.llm_sdk import Small_LLM_Model
 
 from ..trie import Trie, get_int_trie
 
@@ -19,14 +19,14 @@ def generate_enum(llm: Small_LLM_Model, strings: list[str], text: str) -> str:
     while not trie.is_final:
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
-            token = llm.decode(key)
-            if not trie.is_string_valid(token):
+            str_token = llm.decode([key])
+            if not trie.is_string_valid(str_token):
                 logits[key] = float("-inf")
-        token = max(enumerate(logits), key=lambda logits: logits[1])[0]
+        token = max(enumerate(logits), key=lambda logit: logit[1])[0]
         previous_tokens.append(token)
         new_tokens.append(token)
-        trie = trie.progress(llm.decode(token))
-    return "".join([llm.decode(token) for token in new_tokens])
+        trie = trie.progress(llm.decode([token]))
+    return "".join([llm.decode([token]) for token in new_tokens])
 
 
 def generate_bool(llm: Small_LLM_Model, text: str) -> str:
@@ -44,14 +44,14 @@ def generate_bool(llm: Small_LLM_Model, text: str) -> str:
     while not trie.is_final:
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
-            token = llm.decode(key)
-            if not trie.is_string_valid(token):
+            str_token = llm.decode([key])
+            if not trie.is_string_valid(str_token):
                 logits[key] = float("-inf")
         token = max(enumerate(logits), key=lambda logits: logits[1])[0]
         previous_tokens.append(token)
         new_tokens.append(token)
-        trie = trie.progress(llm.decode(token))
-    return "".join([llm.decode(token) for token in new_tokens])
+        trie = trie.progress(llm.decode([token]))
+    return "".join([llm.decode([token]) for token in new_tokens])
 
 
 def generate_int(
@@ -71,14 +71,14 @@ def generate_int(
     while not trie.is_final:
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
-            token = llm.decode(key)
-            if not trie.is_string_valid(token):
+            str_token = llm.decode([key])
+            if not trie.is_string_valid(str_token):
                 logits[key] = float("-inf")
         token = max(enumerate(logits), key=lambda logits: logits[1])[0]
         previous_tokens.append(token)
         new_tokens.append(token)
-        trie = trie.progress(llm.decode(token))
-    return "".join([llm.decode(token) for token in new_tokens])
+        trie = trie.progress(llm.decode([token]))
+    return "".join([llm.decode([token]) for token in new_tokens])
 
 
 def generate_string(
@@ -96,7 +96,7 @@ def generate_string(
     for _ in range(30):
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
-            str_token = llm.decode(key)
+            str_token = llm.decode([key])
             if '"' in str_token[1:-1]:
                 logits[key] = float("-inf")
                 continue
@@ -115,14 +115,14 @@ def generate_string(
                     logits[key] = float("-inf")
                     break
         token = max(enumerate(logits), key=lambda logits: logits[1])[0]
-        str_token = llm.decode(token)
+        str_token = llm.decode([token])
         if str_token.startswith('"'):
             break
         previous_tokens.append(token)
         new_tokens.append(token)
         if str_token.endswith('"'):
             break
-    result = '"' + "".join([llm.decode(token) for token in new_tokens])
+    result = '"' + "".join([llm.decode([token]) for token in new_tokens])
     if not result.endswith('"'):
         result += '"'
     return result + end_character
