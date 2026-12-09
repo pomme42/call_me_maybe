@@ -1,7 +1,7 @@
 import json
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Type(BaseModel):
@@ -33,10 +33,21 @@ class FunctionDefinition(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str
+    name: str = Field(min_length=1, max_length=100)
     description: str
     parameters: dict[str, Type]
     returns: Type
+
+    @model_validator(mode="after")
+    def check_parameters(self) -> "FunctionDefinition":
+        for name in self.parameters.keys():
+            if not 1 <= len(name) <= 100:
+                raise ValueError(
+                    f"{name} has a length of {len(name)}, "
+                    + "the length of the parameters' "
+                    + "name must be between 1 and 100"
+                )
+        return self
 
     def __str__(self) -> str:
         """

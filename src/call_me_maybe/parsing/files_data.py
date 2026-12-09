@@ -19,6 +19,16 @@ class FilesData(BaseModel):
     prompts: list[Prompt]
 
     @staticmethod
+    def check_if_double_function_name(
+        functions_definition: list[FunctionDefinition],
+    ) -> None:
+        visited = set()
+        for function in functions_definition:
+            if function.name in visited:
+                raise ValueError(f"{function.name} occurs at least twice")
+            visited.add(function.name)
+
+    @staticmethod
     def get_from_arguments(args: Arguments) -> "FilesData":
         """
         takes the arguments and parses the content of the
@@ -29,12 +39,14 @@ class FilesData(BaseModel):
 
         raises an OSError if it fails to read one of the files
         raises an JSONDecodeError if it's not valid json
-        raises a ValueError if it doesn't contain a list
+        raises a ValueError if it doesn't contain a list or has at least
+            twice the same function name
         raises a ValidationError if the objects don't match the model
         """
         functions_definition = parse_file(
             args.functions_definition, FunctionDefinition
         )
+        FilesData.check_if_double_function_name(functions_definition)
         prompts = parse_file(args.input, Prompt)
         return FilesData(
             functions_definition=functions_definition, prompts=prompts
