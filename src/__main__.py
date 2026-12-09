@@ -5,7 +5,7 @@ from llm_sdk import Small_LLM_Model
 from pydantic import ValidationError
 
 from call_me_maybe.arguments import Arguments
-from call_me_maybe.generation.generate_function_name import generate_dict
+from call_me_maybe.generation.generate_output import generate_output
 from call_me_maybe.parsing import FilesData
 
 
@@ -52,9 +52,8 @@ def main() -> None:
     arguments = get_arguments()
     files_data = get_files_data(arguments)
     for prompt in files_data.prompts:
-        result = generate_dict(
-            llm,
-            prompt.prompt.replace('"', '\\"'),
+        result = generate_output(
+            llm, prompt.prompt.replace('"', '\\"'), files_data
         )
         print(result)
 
