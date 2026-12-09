@@ -1,4 +1,4 @@
-from llm_sdk.llm_sdk import Small_LLM_Model
+from llm_sdk import Small_LLM_Model
 
 from ..parsing.function_definition import FunctionDefinition
 from .generate_types import generate_bool, generate_int, generate_string
