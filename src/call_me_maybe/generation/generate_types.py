@@ -81,7 +81,10 @@ def generate_int(
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
             str_token = llm.decode([key])
-            if str_token.startswith(end_character):
+            if (
+                str_token.startswith(end_character)
+                and end_character in trie.children
+            ):
                 continue
             if not trie.is_string_valid(str_token):
                 logits[key] = float("-inf")
