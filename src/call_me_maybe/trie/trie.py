@@ -61,3 +61,26 @@ class Trie(BaseModel):
         if not string:
             return self
         return self.children[string[0]].progress(string[1:])
+
+    def is_there_multiple_paths(self) -> bool:
+        """
+        check if there is at least 2 possible paths to get to the end of the
+        trie
+        return True if so False otherwise
+        """
+        children = list(self.children.values())
+        if len(children) != 1:
+            return len(children) != 0
+        return children[0].is_there_multiple_paths()
+
+    def get_first_path(self) -> str:
+        """
+        takes the first path it sees until it gets to the end of the trie
+        and returns the resulting string
+        useful when there is only one possible path
+        """
+        children = list(self.children.items())
+        if len(children) == 0:
+            return ""
+        child = children[0]
+        return child[0] + child[1].get_first_path()

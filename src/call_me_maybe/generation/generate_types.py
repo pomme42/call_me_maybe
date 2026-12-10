@@ -16,7 +16,7 @@ def generate_enum(llm: Small_LLM_Model, strings: list[str], text: str) -> str:
     trie = Trie(children={}, is_final=False)
 
     trie.add_strings(map(lambda name: '"' + name + '"', strings))
-    while not trie.is_final:
+    while trie.is_there_multiple_paths():
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
             str_token = llm.decode([key])
@@ -26,7 +26,10 @@ def generate_enum(llm: Small_LLM_Model, strings: list[str], text: str) -> str:
         previous_tokens.append(token)
         new_tokens.append(token)
         trie = trie.progress(llm.decode([token]))
-    return "".join([llm.decode([token]) for token in new_tokens])
+    return (
+        "".join([llm.decode([token]) for token in new_tokens])
+        + trie.get_first_path()
+    )
 
 
 def generate_bool(llm: Small_LLM_Model, text: str) -> str:
@@ -41,7 +44,7 @@ def generate_bool(llm: Small_LLM_Model, text: str) -> str:
     trie = Trie(children={}, is_final=False)
 
     trie.add_strings(["true", "false"])
-    while not trie.is_final:
+    while trie.is_there_multiple_paths():
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
             str_token = llm.decode([key])
@@ -51,7 +54,10 @@ def generate_bool(llm: Small_LLM_Model, text: str) -> str:
         previous_tokens.append(token)
         new_tokens.append(token)
         trie = trie.progress(llm.decode([token]))
-    return "".join([llm.decode([token]) for token in new_tokens])
+    return (
+        "".join([llm.decode([token]) for token in new_tokens])
+        + trie.get_first_path()
+    )
 
 
 def generate_int(
