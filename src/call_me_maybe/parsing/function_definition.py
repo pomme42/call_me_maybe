@@ -11,7 +11,7 @@ class Type(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    type: Literal["string", "number", "boolean"]
+    type: Literal["string", "number", "boolean", "integer"]
 
     def __str__(self) -> str:
         """

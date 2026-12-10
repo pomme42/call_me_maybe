@@ -1,6 +1,6 @@
 from llm_sdk import Small_LLM_Model
 
-from ..trie import Trie, get_int_trie
+from ..trie import Trie, get_float_trie, get_int_trie
 
 
 def generate_enum(llm: Small_LLM_Model, strings: list[str], text: str) -> str:
@@ -61,7 +61,7 @@ def generate_bool(llm: Small_LLM_Model, text: str) -> str:
 
 
 def generate_int(
-    llm: Small_LLM_Model, text: str, end_character: str = "\n"
+    llm: Small_LLM_Model, text: str, is_float: bool, end_character: str = "\n"
 ) -> str:
     """
     takes the llm model, the text previously written and the
@@ -72,15 +72,25 @@ def generate_int(
     returns the result as a string
     """
     previous_tokens = [token.item() for token in llm.encode(text)[0]]
-    new_tokens = []
-    trie = get_int_trie(end_character=end_character)
+    new_tokens: list[int] = []
+    if is_float:
+        trie = get_float_trie(end_character=end_character)
+    else:
+        trie = get_int_trie(end_character=end_character)
     while not trie.is_final:
         logits = llm.get_logits_from_input_ids(previous_tokens)
         for key, value in enumerate(logits):
             str_token = llm.decode([key])
+            if str_token.startswith(end_character):
+                continue
             if not trie.is_string_valid(str_token):
                 logits[key] = float("-inf")
         token = max(enumerate(logits), key=lambda logits: logits[1])[0]
+        if llm.decode([token]).startswith(end_character):
+            return (
+                "".join([llm.decode([token]) for token in new_tokens])
+                + end_character
+            )
         previous_tokens.append(token)
         new_tokens.append(token)
         trie = trie.progress(llm.decode([token]))

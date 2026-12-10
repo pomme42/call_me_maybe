@@ -21,10 +21,8 @@ def generate_parameter(
     returns the value as a string
     """
     initial_prompt = f"""
-number should be output in a float format, if a number was supposed to be an
-int, just put a single .0 at the end (e.g. 3.0 for 3)
-never use single quote unless explicitely needed
-keep it as short as possible
+number should be output in a float format (e.g. 3.0 for 3)
+integer should be output in an int format (e.g. 3)
 function definition:
 {function}
 output:
@@ -37,7 +35,17 @@ output:
         result = generate_string(llm, initial_prompt + text, end_character)
     elif function.parameters[parameter].type == "number":
         result = generate_int(
-            llm, initial_prompt + text, end_character=end_character
+            llm,
+            initial_prompt + text,
+            is_float=True,
+            end_character=end_character,
+        )
+    elif function.parameters[parameter].type == "integer":
+        result = generate_int(
+            llm,
+            initial_prompt + text,
+            is_float=False,
+            end_character=end_character,
         )
     elif function.parameters[parameter].type == "boolean":
         result = generate_bool(llm, initial_prompt + text) + end_character
