@@ -39,13 +39,19 @@ class FilesData(BaseModel):
 
         raises an OSError if it fails to read one of the files
         raises an JSONDecodeError if it's not valid json
-        raises a ValueError if it doesn't contain a list or has at least
-            twice the same function name
+        raises a ValueError if it doesn't contain a list, has at least
+            twice the same function name or doesn't contain
+            any function definition
         raises a ValidationError if the objects don't match the model
         """
         functions_definition = parse_file(
             args.functions_definition, FunctionDefinition
         )
+        if not functions_definition:
+            raise ValueError(
+                f"{args.functions_definition} doesn't "
+                + "contain any function definition"
+            )
         FilesData.check_if_double_function_name(functions_definition)
         prompts = parse_file(args.input, Prompt)
         return FilesData(
