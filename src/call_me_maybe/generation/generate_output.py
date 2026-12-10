@@ -1,6 +1,6 @@
 from llm_sdk import Small_LLM_Model
 
-from ..parsing import FilesData, FunctionDefinition
+from ..parsing import FilesData, FunctionDefinition, get_valid_json_string
 from .generate_parameter import generate_parameter
 from .generate_types import generate_enum
 
@@ -35,7 +35,7 @@ def generate_output(
     then uses the llm to generate a valid output based on the prompt
     returns the result as a string valid for json parsing
     """
-    text = f'{{"prompt":"{prompt}","name":'
+    text = f'{{"prompt":"{get_valid_json_string(prompt)}","name":'
     function_name = generate_function_name(llm, text, files_data)
     text += function_name
     text += ',"parameters":{'

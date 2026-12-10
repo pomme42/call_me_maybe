@@ -127,7 +127,6 @@ def generate_string(
                 "\\\b",
                 "\\\f",
                 "\\\r",
-                "\\\t",
             ]:
                 filtered_token = filtered_token.replace(pattern, "")
                 if pattern[1:] in filtered_token:

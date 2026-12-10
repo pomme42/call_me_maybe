@@ -90,9 +90,7 @@ def main() -> None:
     outputs = []
 
     for prompt in files_data.prompts:
-        outputs.append(
-            generate_output(llm, prompt.prompt.replace('"', '\\"'), files_data)
-        )
+        outputs.append(generate_output(llm, prompt.prompt, files_data))
     output_solution(arguments.output, "[\n" + ",\n".join(outputs) + "\n]")
 
 
