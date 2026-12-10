@@ -75,6 +75,10 @@ the current implementation is able to correctly generate the output for every pr
 
 ## Testing strategy
 
+for the testing I made a simple python script (src/tester.py) which reads the output file
+then by calling the implementation of the functions I did and giving it the parameters I check whether the result is the expected one
+this allows for multiple right answers for the regex where for example [0-9]+ and \\d+ could both be valid
+
 ## Example usage
 
 to run the program as it:
