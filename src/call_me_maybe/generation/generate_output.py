@@ -19,7 +19,7 @@ def generate_function_name(
         initial_prompt += f"{function_definition}\n"
     initial_prompt += "```\n"
     function_names = [
-        function_definition.name
+        get_valid_json_string(function_definition.name)
         for function_definition in files_data.functions_definition
     ]
     function_name = generate_enum(llm, function_names, initial_prompt + text)
@@ -41,12 +41,13 @@ def generate_output(
     text += ',"parameters":{'
     function: FunctionDefinition = list(
         filter(
-            lambda function: function.name == function_name[1:-1],
+            lambda function: get_valid_json_string(function.name)
+            == function_name[1:-1],
             files_data.functions_definition,
         )
     )[0]
     for parameter_name in function.parameters.keys():
-        text += f'"{parameter_name}"'
+        text += f'"{get_valid_json_string(parameter_name)}"'
         text += ":"
         text += generate_parameter(
             llm,
