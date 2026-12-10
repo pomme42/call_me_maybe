@@ -2,7 +2,7 @@ import sys
 
 if __name__ == "__main__":
     try:
-        from .main_helper import main
+        from main_helper import main
 
         main()
     except Exception as e:
